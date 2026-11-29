@@ -1,0 +1,59 @@
+# VOICE EXCHANGE
+
+A multimodal AI marketplace for underutilised resources. Speak, type, upload photos or a short video, and AI turns it into listings, matches, bundles and negotiated proposals.
+
+## Run it
+
+```powershell
+# Backend (http://127.0.0.1:8000, API docs at /docs)
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+copy ..\.env.example ..\.env        # optional: add GEMINI_API_KEY
+.\.venv\Scripts\python -m uvicorn app.main:app --port 8000
+
+# Frontend (http://localhost:5173)
+cd frontend
+npm install
+npm run dev
+```
+
+The database seeds itself on first start (65 listings, 11 demo users, 90 days of synthetic demand). Rebuild it any time with `python -m app.seed --reset` from `backend/`.
+
+Use Chrome or Edge for voice input (Web Speech API). Other browsers fall back to typing.
+
+## AI modes
+
+- **With `GEMINI_API_KEY`**: Gemini parses speech/text, describes photos and video frames, and phrases negotiation messages.
+- **Without a key**: rule-based English/Hindi parsing still drives listing drafts, search, bundles and negotiation. Photos and video are stored and shown but not analysed, and the UI says so.
+
+Business rules never depend on the LLM: prices, negotiation limits, bundle totals and publishing are enforced in backend code.
+
+## Demo script (≈5 minutes)
+
+The home screen is a single conversation. Tap the mic once for a hands-free voice conversation (it listens, replies aloud, then listens again), or type. Attach photos or a video with the paperclip. Everything else (dashboard and the classic pages) is behind the grid icon in the header. Use the user dropdown to switch between demo users.
+
+1. **Provider listing** (Priya Nair): say "I have a commercial kitchen in Koramangala. It's free after 3 PM, ₹1,500 per day" while attaching kitchen photos and a short video. The assistant describes what it sees, asks for the missing end time, then asks "publish?". Say "yes".
+2. **Buyer** (Arjun Mehta): say "I want to start a cloud kitchen in Bengaluru with a budget of ₹40,000". It builds a bundle from real listings (₹38,000 for 10 days) and asks before sending enquiries. Say "yes".
+3. **Negotiation**: say "Negotiate the Spice Route kitchen, my max is ₹15,000". The agents settle within the limits (asking ₹18,000, seller minimum ₹14,000) and ask for your approval. Say "approve", then use the "Continue as Spice Route Kitchens" button, ask "anything waiting for my approval?" and say "yes". Only then is it confirmed.
+4. **Invisible Inventory** (Priya Nair): ask "what capacity of mine is sitting idle?" The unused 3 PM to 8 PM kitchen window becomes a draft listing you can publish by voice.
+5. **Future Demand Radar**: ask "where is demand growing for commercial kitchens?" Data is synthetic and labelled as such.
+
+Hindi works too, for example "मुझे कोरमंगला में रसोई चाहिए". Every binding action (publish, send enquiries, approve) waits for an explicit yes or a button tap.
+
+To interrupt a spoken reply, tap the mic, press Esc, or start typing. With headphones on, enable the headphones toggle in the header to simply talk over the assistant (without headphones the mic would hear the assistant itself).
+
+## Notes and limits
+
+- Seed images are generated placeholders labelled "SAMPLE". No seed video is shipped; upload your own MP4/WebM (max 60 s, 60 MB).
+- No FFmpeg is required. Video frames are captured in the browser; MP4 duration is read from the file header.
+- Authentication is a demo user switcher (`X-User-Id` header). Not for production.
+- Media is stored under `backend/uploads` behind a `LocalStorage` abstraction (`app/services/media.py`) that can be swapped for cloud storage.
+- Bundle prices are normalised to per-day rates and multiplied by the rental period.
+
+## Tests
+
+```powershell
+cd backend
+.\.venv\Scripts\python -m pytest -q
+```

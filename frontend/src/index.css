@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  font-family: Inter, system-ui, "Segoe UI", sans-serif;
+}
+body {
+  @apply text-slate-900 antialiased;
+}
