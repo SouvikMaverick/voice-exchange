@@ -22,6 +22,35 @@ The database seeds itself on first start (65 listings, 11 demo users, 90 days of
 
 Use Chrome or Edge for voice input (Web Speech API). Other browsers fall back to typing.
 
+## Run with Docker Compose
+
+Requirements: Docker Desktop (on Windows, with the WSL 2 backend) and git. Start Docker Desktop and wait for "Engine running" first.
+
+```powershell
+git clone https://github.com/SouvikMaverick/voice-exchange.git
+cd voice-exchange
+copy .env.example .env      # then set GEMINI_API_KEY in .env (optional)
+docker compose up --build -d
+```
+
+Open http://localhost:8080. The API is served from the same address under `/api` (for example http://localhost:8080/api/health).
+
+Useful commands:
+
+```powershell
+docker compose ps                # container status
+docker compose logs -f backend   # backend logs
+docker compose down              # stop, keep data
+docker compose down -v           # stop and delete the database and uploads
+```
+
+Notes:
+
+- `.env` is read at runtime and is never copied into the images. Compose fails without it, so create it from `.env.example` first.
+- The first start creates a fresh database and seeds the demo data into the `app-data` volume.
+- The Docker setup uses port 8080. Local development uses 5173 (frontend) and 8000 (backend).
+- After pulling new code, rebuild with `docker compose up --build -d`.
+
 ## AI modes
 
 - **With `GEMINI_API_KEY`**: Gemini parses speech/text, describes photos and video frames, and phrases negotiation messages.
