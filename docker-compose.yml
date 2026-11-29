@@ -2,7 +2,8 @@ services:
   backend:
     build: ./backend
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
       DATABASE_URL: sqlite:////data/voice_exchange.db
       UPLOAD_DIR: /data/uploads

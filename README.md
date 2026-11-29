@@ -29,8 +29,8 @@ Requirements: Docker Desktop (on Windows, with the WSL 2 backend) and git. Start
 ```powershell
 git clone https://github.com/SouvikMaverick/voice-exchange.git
 cd voice-exchange
-copy .env.example .env      # then set GEMINI_API_KEY in .env (optional)
 docker compose up --build -d
+# optional: copy .env.example .env, set GEMINI_API_KEY, then run the command again
 ```
 
 Open http://localhost:8080. The API is served from the same address under `/api` (for example http://localhost:8080/api/health).
@@ -46,7 +46,7 @@ docker compose down -v           # stop and delete the database and uploads
 
 Notes:
 
-- `.env` is read at runtime and is never copied into the images. Compose fails without it, so create it from `.env.example` first.
+- The app starts without a `.env` file. Without `GEMINI_API_KEY`, it uses rule-based English and Hindi parsing. Add a `.env` (from `.env.example`) only to enable Gemini. It is read at runtime and never copied into the images.
 - The first start creates a fresh database and seeds the demo data into the `app-data` volume.
 - The Docker setup uses port 8080. Local development uses 5173 (frontend) and 8000 (backend).
 - After pulling new code, rebuild with `docker compose up --build -d`.
