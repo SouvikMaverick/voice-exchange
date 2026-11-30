@@ -37,8 +37,6 @@ class Settings(BaseSettings):
     
     # Supported languages for multi-language support
     supported_languages: str = "en,hi"  # English, Hindi
-    # Auto-translate listings to supported languages
-    auto_translate_listings: bool = True
 
     @property
     def ai_enabled(self) -> bool:

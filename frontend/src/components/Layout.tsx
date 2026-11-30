@@ -115,7 +115,7 @@ export default function Layout() {
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-8">
           {error ? (
             <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-              {error} Start the backend: <code>uvicorn app.main:app --port 8000</code> in <code>backend/</code>.
+              {error} Check that the backend is running: <code>docker compose ps</code> for Docker, or <code>uvicorn app.main:app --port 8000</code> in <code>backend/</code> for local development.
             </div>
           ) : (
             <Outlet />

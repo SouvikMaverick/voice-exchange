@@ -34,7 +34,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   try {
     res = await fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   } catch {
-    throw new ApiError("Cannot reach the server. Is the backend running on port 8000?", 0);
+    throw new ApiError("Cannot reach the server. Check that the backend is running.", 0);
   }
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => null);
@@ -58,7 +58,7 @@ export function upload<T>(path: string, form: FormData, onProgress?: (pct: numbe
     const uid = getUserId();
     if (uid) xhr.setRequestHeader("X-User-Id", String(uid));
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((e.loaded / e.total) * 100));
-    xhr.onerror = () => reject(new ApiError("Cannot reach the server. Is the backend running on port 8000?", 0));
+    xhr.onerror = () => reject(new ApiError("Cannot reach the server. Check that the backend is running.", 0));
     xhr.onload = () => {
       let data: unknown = null;
       try {

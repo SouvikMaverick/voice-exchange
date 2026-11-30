@@ -46,7 +46,13 @@ docker compose down -v           # stop and delete the database and uploads
 
 Notes:
 
-- The app starts without a `.env` file. Without `GEMINI_API_KEY`, it uses rule-based English and Hindi parsing. Add a `.env` (from `.env.example`) only to enable Gemini. It is read at runtime and never copied into the images.
+- The app starts without a `.env` file. Without `GEMINI_API_KEY`, it uses rule-based English and Hindi parsing. To enable Gemini, create a `.env` file next to `docker-compose.yml` with your own key, then run `docker compose up --build -d` again:
+
+  ```
+  GEMINI_API_KEY=your-key-here
+  ```
+
+  Get a key from [Google AI Studio](https://aistudio.google.com/app/apikey). The `.env` file is git-ignored and read at runtime; it is never copied into the images. If a key is ever shared or committed, revoke it and create a new one.
 - The first start creates a fresh database and seeds the demo data into the `app-data` volume.
 - The Docker setup uses port 8080. Local development uses 5173 (frontend) and 8000 (backend).
 - After pulling new code, rebuild with `docker compose up --build -d`.
@@ -71,7 +77,6 @@ Put overrides in `.env` (copied from `.env.example`). Every variable is optional
 | `MAX_VIDEO_SECONDS` | `60` | Maximum video length. |
 | `MAX_IMAGES_PER_LISTING` | `8` | Maximum photos per listing. |
 | `SUPPORTED_LANGUAGES` | `en,hi` | Language codes reported in `/api/health`. |
-| `AUTO_TRANSLATE_LISTINGS` | `true` | Not read by any code yet, so it has no effect. |
 
 Docker Compose sets these in `docker-compose.yml`. Compose values take precedence over `.env`, so changing them in `.env` has no effect in Docker:
 
