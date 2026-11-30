@@ -51,6 +51,36 @@ Notes:
 - The Docker setup uses port 8080. Local development uses 5173 (frontend) and 8000 (backend).
 - After pulling new code, rebuild with `docker compose up --build -d`.
 
+### Environment variables
+
+Put overrides in `.env` (copied from `.env.example`). Every variable is optional. Defaults come from `backend/app/config.py`. The frontend has no build-time variables.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `GEMINI_API_KEY` | empty | Enables Gemini. Empty means rule-based parsing only. |
+| `GEMINI_MODEL` | `gemini-3.1-flash-lite` | Gemini model name. |
+| `AI_TIMEOUT_SECONDS` | `15` | Timeout for each Gemini request. |
+| `AI_HEDGE_SECONDS` | `3` | If a Gemini request is still running after this many seconds, a duplicate is sent and the faster reply wins. The threshold is multiplied by 3 when images are attached. |
+| `AI_MAX_RETRIES` | `1` | Retries on Gemini responses with status 429, 500, 502, 503 or 504. |
+| `USE_GEMINI_LIVE` | `true` | Reported as `gemini_live_enabled` in `/api/health`. Does not change behaviour. |
+| `NATURALIZE_REPLIES` | `true` | Gemini rewrites templated replies into natural speech. Numbers are verified. Needs `GEMINI_API_KEY`. |
+| `NEGOTIATION_LLM_MESSAGES` | `false` | Gemini phrases each negotiation message. Slower. Needs `GEMINI_API_KEY`. |
+| `DEMO_REVEAL_BOUNDS` | `true` | Shows both parties' private price limits in the negotiation room. |
+| `MAX_IMAGE_MB` | `8` | Maximum size per photo. |
+| `MAX_VIDEO_MB` | `60` | Maximum size per video. |
+| `MAX_VIDEO_SECONDS` | `60` | Maximum video length. |
+| `MAX_IMAGES_PER_LISTING` | `8` | Maximum photos per listing. |
+| `SUPPORTED_LANGUAGES` | `en,hi` | Language codes reported in `/api/health`. |
+| `AUTO_TRANSLATE_LISTINGS` | `true` | Not read by any code yet, so it has no effect. |
+
+Docker Compose sets these in `docker-compose.yml`. Compose values take precedence over `.env`, so changing them in `.env` has no effect in Docker:
+
+| Variable | Value in Docker | Notes |
+|---|---|---|
+| `DATABASE_URL` | `sqlite:////data/voice_exchange.db` | Lives in the `app-data` volume. |
+| `UPLOAD_DIR` | `/data/uploads` | Lives in the `app-data` volume. |
+| `CORS_ORIGINS` | `http://localhost:8080` | Allowed browser origin. Local development uses the `.env` default. |
+
 ## AI modes
 
 - **With `GEMINI_API_KEY`**: Gemini parses speech/text, describes photos and video frames, and phrases negotiation messages.
